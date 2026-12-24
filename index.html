@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MD-Tidy — Markdown Editor &amp; Converter</title>
+  <meta name="description" content="Client-side Markdown editor with live preview, auto table of contents, reading time stats, and clean HTML/MD export.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23111827'/%3E%3Ctext x='16' y='21.5' font-family='system-ui, -apple-system, sans-serif' font-size='14' font-weight='800' fill='%23ffffff' text-anchor='middle'%3EMD%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">MD</span>
+        <div>
+          <h1>MD-Tidy</h1>
+          <p>Markdown Editor &amp; Converter</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <input type="file" id="fileInput" accept=".md,.markdown,.txt" hidden>
+        <button type="button" class="btn btn-secondary" id="importBtn">Import .md</button>
+        <button type="button" class="btn btn-secondary" id="loadSampleBtn">Load Sample</button>
+        <button type="button" class="btn btn-secondary" id="clearBtn">Clear</button>
+        <button type="button" class="btn btn-primary" id="exportHtmlBtn">Export HTML</button>
+        <button type="button" class="btn btn-secondary" id="exportMdBtn">Download .md</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main">
+    <!-- Toolbar -->
+    <section class="toolbar" aria-label="Editor controls">
+      <div class="toolbar-group" role="group" aria-label="Formatting shortcuts">
+        <button type="button" class="tool-btn" data-md="h2" title="Heading 2">H2</button>
+        <button type="button" class="tool-btn" data-md="bold" title="Bold"><strong>B</strong></button>
+        <button type="button" class="tool-btn" data-md="italic" title="Italic"><em>I</em></button>
+        <button type="button" class="tool-btn" data-md="strike" title="Strikethrough"><s>S</s></button>
+        <button type="button" class="tool-btn" data-md="code" title="Inline Code">&lt;/&gt;</button>
+        <button type="button" class="tool-btn" data-md="codeblock" title="Code Block">Block</button>
+        <button type="button" class="tool-btn" data-md="quote" title="Blockquote">Quote</button>
+        <button type="button" class="tool-btn" data-md="list" title="Bullet List">List</button>
+        <button type="button" class="tool-btn" data-md="task" title="Task List">Task</button>
+        <button type="button" class="tool-btn" data-md="link" title="Link">Link</button>
+        <button type="button" class="tool-btn" data-md="table" title="Table">Table</button>
+      </div>
+
+      <div class="toolbar-right">
+        <div class="segmented" role="group" aria-label="Layout view">
+          <button type="button" class="seg-btn active" data-view="split">Split</button>
+          <button type="button" class="seg-btn" data-view="write">Write</button>
+          <button type="button" class="seg-btn" data-view="preview">Preview</button>
+        </div>
+        <button type="button" class="btn-xs" id="toggleTocBtn" aria-pressed="true">TOC</button>
+      </div>
+    </section>
+
+    <!-- Stats Bar -->
+    <section class="stats-bar" aria-label="Document metrics">
+      <div class="stats-left" id="docStats">
+        <span>0 words</span>
+        <span>0 chars</span>
+        <span>0 lines</span>
+        <span>0 headings</span>
+        <span>&lt; 1 min read</span>
+      </div>
+      <div class="stats-right">
+        <button type="button" class="btn-xs" id="copyMdBtn">Copy MD</button>
+        <button type="button" class="btn-xs" id="copyHtmlBtn">Copy HTML</button>
+      </div>
+    </section>
+
+    <!-- Workspace Grid -->
+    <section class="workspace view-split toc-open" id="workspace">
+      <!-- TOC Sidebar -->
+      <aside class="panel toc-panel" id="tocPanel" aria-label="Table of contents">
+        <div class="panel-bar">
+          <span class="panel-title">Table of Contents</span>
+          <button type="button" class="btn-xs" id="copyTocBtn">Copy TOC</button>
+        </div>
+        <nav class="toc-list" id="tocList">
+          <div class="toc-empty">Add headings (#, ##, ###) to generate an outline.</div>
+        </nav>
+      </aside>
+
+      <!-- Editor Pane -->
+      <div class="panel editor-panel" id="editorPanel">
+        <div class="panel-bar">
+          <span class="panel-title">Markdown Source</span>
+          <span class="panel-hint" id="saveStatus">Auto-saved locally</span>
+        </div>
+        <textarea id="mdInput" class="editor" placeholder="Write or drop a .md file here..." spellcheck="false"></textarea>
+      </div>
+
+      <!-- Preview Pane -->
+      <div class="panel preview-panel" id="previewPanel">
+        <div class="panel-bar">
+          <span class="panel-title">Live Preview</span>
+          <span class="panel-hint">Rendered HTML</span>
+        </div>
+        <article id="mdPreview" class="preview prose"></article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span>MD-Tidy · Runs 100% locally in your browser</span>
+      <span id="statusToast" class="toast" aria-live="polite"></span>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
